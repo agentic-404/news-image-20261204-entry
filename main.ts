@@ -15,12 +15,21 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, statSync } from 'node:fs';
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
 const source = new URL('./entry.png', import.meta.url);
 const dest = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
+
+// The gate caps a picture at one mebibyte. Refuse to copy at all when the
+// poster is past that cap, instead of handing the judge a file it will reject.
+const ONE_MEBIBYTE = 1024 * 1024;
+const sourceBytes = statSync(source).size;
+if (sourceBytes > ONE_MEBIBYTE) {
+  throw new Error(`main.ts: entry.png is ${sourceBytes.toLocaleString('en-US')} bytes, over the 1 MiB gate limit (${ONE_MEBIBYTE.toLocaleString('en-US')} bytes) — not copied`);
+}
 copyFileSync(source, dest);
 
 // The copy must be byte-identical: if the bytes on disk differ from the
@@ -30,6 +39,17 @@ const srcBytes = readFileSync(source);
 const dstBytes = readFileSync(dest);
 if (!srcBytes.equals(dstBytes)) {
   throw new Error(`main.ts: copied entry.png (${srcBytes.length} bytes) but the output differs (${dstBytes.length} bytes)`);
+}
+
+// A second, independent integrity check: the sha256 digest of what was
+// written must match the digest of the poster beside this file. A hash
+// mismatch means the copy on disk is not the poster, even if the byte
+// counts happen to agree, so fail instead of submitting a corrupt file.
+const digestOf = (file: string | URL): string => createHash('sha256').update(readFileSync(file)).digest('hex');
+const sourceDigest = digestOf(source);
+const outputDigest = digestOf(dest);
+if (sourceDigest !== outputDigest) {
+  throw new Error(`main.ts: copied entry.png but its sha256 ${outputDigest} does not match the source ${sourceDigest} — the output is not intact`);
 }
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
