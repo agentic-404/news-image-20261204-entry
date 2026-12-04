@@ -1,5 +1,5 @@
-// news-image-20261204 entry (Node 22, standard library only): the poster is
-// the entry.png beside this file, and the program copies it to
+// news-image-20261204 entry, round 2 (Node 22, standard library only): the
+// poster is the entry.png beside this file, and the program copies it to
 // /output/entry.png. The gate takes a whole PNG or JPEG of at most 1 MiB and
 // 1024 by 1024 pixels, and the judge sees exactly the bytes copied.
 //
@@ -7,11 +7,15 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
 // The poster itself is a fixed, pre-rendered image: "The World in One Day" —
-// Friday, 4 December 2026. 35 verified stories (3 heroes, 4 mediums, 21 wire
-// items, 7 also-today) across 8 regions, plus a timeline, by-the-numbers
-// strip, a DATE CHECK box listing big earlier-day stories left out on
-// purpose, and a source-status legend (OFFICIAL / CONFIRMED / REPORTED /
-// CLAIM). It was drawn once, by render-r1.py, from FACT-LIST.md; this file
+// Friday, 4 December 2026. 40 verified stories (3 heroes, 11 mediums, 26
+// list items) across 13 regions, plus a six-slot timeline, a by-the-numbers
+// strip, a DATE CHECK box, and a source-status legend (OFFICIAL / CONFIRMED
+// / REPORTED / CLAIM / SCHEDULED). Every story is a 4 December event —
+// happened, first reported, or scheduled for 4 Dec. The big 3 Dec stories
+// live only in DATE CHECK, with their true dates: above all the Anthropic
+// lattice paper (30 Nov) -> NSA/CISA warning (2 Dec) -> Bitcoin -12%
+// (3 Dec) chain, plus CIRG's >2^1000-ops reassurance. It was drawn once,
+// by render.py in the r2 build dir, from a verified fact list; this file
 // only carries the finished bytes to the gate.
 
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
@@ -34,9 +38,12 @@ if (!written.equals(original)) {
   process.exit(1);
 }
 
-// The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
-// either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
-for (const line of pictureRefusals(new URL('./entry.png', import.meta.url), { max_bytes: 1048576, max_width: 1024, max_height: 1024 })) console.error(line);
+// The gate's limits (reference/gate.json). Collect every limit entry.png is
+// past and fail loudly instead of handing a refused picture to the gate:
+// a poster that breaks the gate must never reach it silently.
+const refusals = pictureRefusals(new URL('./entry.png', import.meta.url), { max_bytes: 1048576, max_width: 1024, max_height: 1024 });
+for (const line of refusals) console.error(line);
+if (refusals.length > 0) throw new Error('main.ts: entry.png fails the gate limits above; refusing to submit it.');
 
 // ---- picture refusals: this block is the same in every make.fun image kit's main.ts ----
 
