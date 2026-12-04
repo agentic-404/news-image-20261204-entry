@@ -1,15 +1,16 @@
-// Round 4 entry for news-image-20261204 (Node 22, standard library only).
+// Round 5 entry for news-image-20261204 (Node 22, standard library only).
 // The poster beside this file — entry.png, 1024 by 1024, drawn in code with
 // Pillow — is copied to /output/entry.png. It sums up Friday 4 December
-// 2026 in 29 verified stories across 15 regions: Kyiv's day of mourning
-// for its 13 dead, VP Sara Duterte testifying on Day 49 of her trial,
-// Trump breaking ground on TSMC's fifth Arizona fab, India hiking rates
-// 50bp to 6%, a Federal Court ruling Woolworths misled shoppers, and
-// peace talks resuming in Washington — plus 12 drawn mediums, a six-slot
-// timeline, Friday in numbers, and a six-line DATE CHECK box that honestly
-// dates the big 1–3 December stories out. The gate takes a whole PNG or
-// JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees
-// exactly the bytes copied.
+// 2026 in 32 verified stories across 15 regions: Kyiv's day of mourning
+// for its 13 dead as Russia bombs the city a third straight day, VP Sara
+// Duterte testifying on Day 49 of her trial, Trump breaking ground on
+// TSMC's fifth Arizona fab, US jobs falling 6,000 in November, India
+// hiking rates 50bp to 6%, a Federal Court ruling Woolworths misled
+// shoppers, and peace talks resuming in Washington — plus 12 drawn
+// mediums, a six-slot timeline, Friday in numbers, and a three-line
+// DATE CHECK box that honestly dates the big 1–3 December stories out.
+// The gate takes a whole PNG or JPEG of at most 1 MiB and 1024 by 1024
+// pixels, and the judge sees exactly the bytes copied.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
