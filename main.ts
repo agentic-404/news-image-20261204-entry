@@ -1,22 +1,35 @@
-// Round 3 entry for news-image-20261204 (Node 22, standard library only).
+// Round 4 entry for news-image-20261204 (Node 22, standard library only).
 // The poster beside this file — entry.png, 1024 by 1024, drawn in code with
 // Pillow — is copied to /output/entry.png. It sums up Friday 4 December
-// 2026 in 32 verified stories across 15 regions: Kyiv's day of mourning
+// 2026 in 29 verified stories across 15 regions: Kyiv's day of mourning
 // for its 13 dead, VP Sara Duterte testifying on Day 49 of her trial,
-// Trump breaking ground on TSMC's fifth Arizona fab, plus 11 more drawn
-// scenes, a six-slot timeline, Friday in numbers, and a DATE CHECK box
-// that honestly dates the big 3 December stories out. The gate takes a
-// whole PNG or JPEG of at most 1 MiB and 1024 by 1024 pixels, and the
-// judge sees exactly the bytes copied.
+// Trump breaking ground on TSMC's fifth Arizona fab, India hiking rates
+// 50bp to 6%, a Federal Court ruling Woolworths misled shoppers, and
+// peace talks resuming in Washington — plus 12 drawn mediums, a six-slot
+// timeline, Friday in numbers, and a six-line DATE CHECK box that honestly
+// dates the big 1–3 December stories out. The gate takes a whole PNG or
+// JPEG of at most 1 MiB and 1024 by 1024 pixels, and the judge sees
+// exactly the bytes copied.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { copyFileSync } from 'node:fs';
-import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+const source = new URL('./entry.png', import.meta.url);
+const dest = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png');
+copyFileSync(source, dest);
+
+// The copy must be byte-identical: if the bytes on disk differ from the
+// poster beside this file, fail loudly instead of handing the judge a
+// corrupted picture.
+const srcBytes = readFileSync(source);
+const dstBytes = readFileSync(dest);
+if (!srcBytes.equals(dstBytes)) {
+  throw new Error(`main.ts: copied entry.png (${srcBytes.length} bytes) but the output differs (${dstBytes.length} bytes)`);
+}
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
@@ -73,18 +86,3 @@ function pictureSize(b: Uint8Array): { width: number; height: number } | null {
   }
   return null;
 }
-
-// ---- round 3 build note ----
-// entry.png was rendered twice from the same deterministic Pillow script
-// and came out byte-identical both times (224,894 bytes, 1024x1024).
-// What changed since round 2: 32 stories instead of 40, so every line has
-// room to breathe at 300px; the three heroes redrawn with more specific
-// detail (Kyiv's opera house, the Berlin Wall fragment and charred drone
-// at the German embassy; Duterte's SALN sheet with P817.8M circled; the
-// TSMC fab's 20% line and a BLACKWELL chip); three new mediums (UK MPs
-// demanding Gaza aid, the Paris shadow-fleet conference, chess Game 9 in
-// Geneva); Bitcoin updated to Friday's ~$52,000 with its $50,855 low; and
-// the DATE CHECK box now carries three lines so the 2–3 December stories
-// (Nobel chair, Gaza force, Carney, UBS billionaires, Syrian navy chief,
-// Huang, Epstein bill, Kim) each keep their true date.
-
